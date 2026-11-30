@@ -1,8 +1,8 @@
 // Мои чудеса (My Wonders) — офлайн-кэш и приём фото из «Поделиться». При обновлении приложения увеличь номер версии.
-const CACHE = "mc2-v257", SHARE = "mc2-share", REM = "mc2-rem";
+const CACHE = "mc2-v280", SHARE = "mc2-share", REM = "mc2-rem";
 const FILES = ["./", "index.html", "manifest.webmanifest", "manifest-ru.webmanifest", "manifest-en.webmanifest", "manifest-fr.webmanifest", "manifest-es.webmanifest", "manifest-de.webmanifest", "manifest-it.webmanifest", "manifest-pt.webmanifest", "manifest-tr.webmanifest", "manifest-zh.webmanifest", "manifest-ja.webmanifest", "manifest-hi.webmanifest", "manifest-el.webmanifest", "manifest-ar.webmanifest", "manifest-fa.webmanifest", "manifest-he.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "privacy.html", "zvuk-zvezda.mp3", "intro.mp4", "snd-med.mp3", "snd-space.mp3", "snd-alb.mp3"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== SHARE && k !== REM).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== SHARE && k !== REM && k !== "mc2-safe").map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method === "POST" && url.pathname.endsWith("/share-target")) {   // a photo shared from the gallery
@@ -55,7 +55,7 @@ async function evening() {
   for (;;) { d.setDate(d.getDate() - 1); if (set.has(dkey(d))) streak++; else break; }
   let x = 0; for (const ch of day) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
   const t = s.r, title = streak >= 2 ? t.st.replace("{n}", streak + 1) : t.t[x % t.t.length], body = streak >= 2 ? t.sb : t.b[(x >>> 3) % t.b.length];
-  await self.registration.showNotification(title, { body, icon: "icon-192.png", badge: s.badge || undefined, image: s.img || undefined, tag: "mc2-evening", vibrate: [18, 110, 18, 110, 46], data: { url: "./?write=1" }, actions: [{ action: "write", title: t.write }, { action: "skip", title: t.skip }] });
+  await self.registration.showNotification(title, { body, icon: "icon-192.png", badge: s.badge || undefined, image: s.img || undefined, tag: "mc2-evening", ...(s.silent ? { silent: true } : { vibrate: [18, 110, 18, 110, 46] }), data: { url: "./?write=1" }, actions: [{ action: "write", title: t.write }, { action: "skip", title: t.skip }] });
   await c.put("sent", new Response(day));
 }
 self.addEventListener("periodicsync", (e) => { if (e.tag === "mc2-evening") e.waitUntil(evening().catch(() => {})); });
