@@ -463,11 +463,13 @@ function sheetInject(){var row=document.querySelector(".sheet .typeRow");if(!row
 // ---- rating prompt (Google Play build only): five stars, shown rarely, always available in Settings
 function lsSet(k,v){ss(k,v)}
 var RK="mc2.rate.v1",PLAYURL="https://play.google.com/store/apps/details?id=app.mywonders",RSHOWN=0;
+var ISRU=/github\.io$/.test(location.hostname);if(ISRU)PLAYURL="https://www.rustore.ru/catalog/app/app.mywonders";
+function rbTxt(){var s=T("rB");return ISRU?s.split("Google Play").join("RuStore"):s}
 function isPlay(){try{if(!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone))return false;if(localStorage.getItem("mc2.play")==="1")return true;if((document.referrer||"").indexOf("android-app://")===0){localStorage.setItem("mc2.play","1");return true}}catch(e){}return false}
 function rateSt(){var r=ls(RK,null);if(!r||!r.f){r={f:Date.now(),n:0,l:0,d:0};lsSet(RK,r)}return r}
 function rateDue(){if(!isPlay())return false;var r=rateSt(),now=Date.now();return!r.d&&r.n<3&&ls(KEY,[]).length>=10&&now-r.f>=7*864e5&&(r.n===0||now-r.l>=30*864e5)}
 var RSTAR='<svg viewBox="-20 -20 40 40" width="38" height="38" style="overflow:visible"><circle r="15" fill="#ffd98a" opacity=".16"/><path d="M0-17L2.2-2.2L17 0L2.2 2.2L0 17L-2.2 2.2L-17 0L-2.2-2.2Z" fill="#ffe3a3"/><circle r="2.4" fill="#fffdf6"/></svg>';
-function rateOpen(){var m=modal('<div class="mwRate">'+[0,1,2,3,4].map(function(i){return'<span style="animation-delay:'+(i*.35)+'s">'+RSTAR+'</span>'}).join("")+'</div><div class="onbB bugSub mwRateT">'+esc(T("rB"))+'</div><button class="onbBtn mwRateGo">'+esc(T("rGo"))+'</button><button class="onbSec mwRateNo">'+esc(T("rNo"))+'</button>',"mw mwC mwRateM");
+function rateOpen(){var m=modal('<div class="mwRate">'+[0,1,2,3,4].map(function(i){return'<span style="animation-delay:'+(i*.35)+'s">'+RSTAR+'</span>'}).join("")+'</div><div class="onbB bugSub mwRateT">'+esc(rbTxt())+'</div><button class="onbBtn mwRateGo">'+esc(T("rGo"))+'</button><button class="onbSec mwRateNo">'+esc(T("rNo"))+'</button>',"mw mwC mwRateM");
  m.querySelector(".mwRateNo").onclick=function(){close()};
  m.querySelector(".mwRateGo").onclick=function(){var r=rateSt();r.d=1;lsSet(RK,r);close();try{window.open(PLAYURL,"_blank")}catch(e){location.href=PLAYURL}}}
 function rateTick(){if(RSHOWN||!rateDue())return;if(!idle()||document.querySelector(".sheet.open,.mcx,.mcxTip"))return;RSHOWN=1;var r=rateSt();r.n++;r.l=Date.now();lsSet(RK,r);rateOpen()}
